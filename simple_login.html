@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .demo-otp-box {
+            background: #fffacd;
+            border: 2px solid #ffd700;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            display: none;
+        }
+
+        .demo-otp-box code {
+            background: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .otp-sent-info {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #2e7d32;
+            display: none;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #5E2A7E; /* brinjal */
+            box-shadow: 0 0 6px rgba(94, 42, 126, 0.25);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #5E2A7E; /* brinjal */
+            color: white;
+            border: none;
+            border-radius: 999px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.08s;
+        }
+
+        .login-btn:hover {
+            background: #4B1F6A; /* darker brinjal */
+            transform: translateY(-2px);
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success {
+            color: green;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        .country-row { /* removed search row; keep placeholder for compatibility */ }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" placeholder="First name" required>
+                <div class="error" id="firstNameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" placeholder="Last name" required>
+                <div class="error" id="lastNameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="country">Country</label>
+                <select id="country" name="country" required>
+                    <option value="+93">Afghanistan (+93)</option>
+                    <option value="+355">Albania (+355)</option>
+                    <option value="+213">Algeria (+213)</option>
+                    <option value="+1-684">American Samoa (+1-684)</option>
+                    <option value="+376">Andorra (+376)</option>
+                    <option value="+244">Angola (+244)</option>
+                    <option value="+1-264">Anguilla (+1-264)</option>
+                    <option value="+672">Antarctica (+672)</option>
+                    <option value="+1-268">Antigua and Barbuda (+1-268)</option>
+                    <option value="+54">Argentina (+54)</option>
+                    <option value="+374">Armenia (+374)</option>
+                    <option value="+297">Aruba (+297)</option>
+                    <option value="+61">Australia (+61)</option>
+                    <option value="+43">Austria (+43)</option>
+                    <option value="+994">Azerbaijan (+994)</option>
+                    <option value="+1-242">Bahamas (+1-242)</option>
+                    <option value="+973">Bahrain (+973)</option>
+                    <option value="+880">Bangladesh (+880)</option>
+                    <option value="+1-246">Barbados (+1-246)</option>
+                    <option value="+375">Belarus (+375)</option>
+                    <option value="+32">Belgium (+32)</option>
+                    <option value="+501">Belize (+501)</option>
+                    <option value="+229">Benin (+229)</option>
+                    <option value="+1-441">Bermuda (+1-441)</option>
+                    <option value="+975">Bhutan (+975)</option>
+                    <option value="+591">Bolivia (+591)</option>
+                    <option value="+387">Bosnia and Herzegovina (+387)</option>
+                    <option value="+267">Botswana (+267)</option>
+                    <option value="+55">Brazil (+55)</option>
+                    <option value="+246">British Indian Ocean Territory (+246)</option>
+                    <option value="+1-284">British Virgin Islands (+1-284)</option>
+                    <option value="+673">Brunei (+673)</option>
+                    <option value="+359">Bulgaria (+359)</option>
+                    <option value="+226">Burkina Faso (+226)</option>
+                    <option value="+257">Burundi (+257)</option>
+                    <option value="+855">Cambodia (+855)</option>
+                    <option value="+237">Cameroon (+237)</option>
+                    <option value="+1">Canada (+1)</option>
+                    <option value="+238">Cabo Verde (+238)</option>
+                    <option value="+1-345">Cayman Islands (+1-345)</option>
+                    <option value="+236">Central African Republic (+236)</option>
+                    <option value="+235">Chad (+235)</option>
+                    <option value="+56">Chile (+56)</option>
+                    <option value="+86">China (+86)</option>
+                    <option value="+61">Christmas Island (+61)</option>
+                    <option value="+61">Cocos (Keeling) Islands (+61)</option>
+                    <option value="+57">Colombia (+57)</option>
+                    <option value="+269">Comoros (+269)</option>
+                    <option value="+242">Congo (+242)</option>
+                    <option value="+243">DR Congo (+243)</option>
+                    <option value="+682">Cook Islands (+682)</option>
+                    <option value="+506">Costa Rica (+506)</option>
+                    <option value="+225">Côte d'Ivoire (+225)</option>
+                    <option value="+385">Croatia (+385)</option>
+                    <option value="+53">Cuba (+53)</option>
+                    <option value="+357">Cyprus (+357)</option>
+                    <option value="+420">Czech Republic (+420)</option>
+                    <option value="+45">Denmark (+45)</option>
+                    <option value="+253">Djibouti (+253)</option>
+                    <option value="+1-767">Dominica (+1-767)</option>
+                    <option value="+1-809">Dominican Republic (+1-809)</option>
+                    <option value="+593">Ecuador (+593)</option>
+                    <option value="+20">Egypt (+20)</option>
+                    <option value="+503">El Salvador (+503)</option>
+                    <option value="+240">Equatorial Guinea (+240)</option>
+                    <option value="+291">Eritrea (+291)</option>
+                    <option value="+372">Estonia (+372)</option>
+                    <option value="+251">Ethiopia (+251)</option>
+                    <option value="+500">Falkland Islands (+500)</option>
+                    <option value="+298">Faroe Islands (+298)</option>
+                    <option value="+679">Fiji (+679)</option>
+                    <option value="+358">Finland (+358)</option>
+                    <option value="+33">France (+33)</option>
+                    <option value="+594">French Guiana (+594)</option>
+                    <option value="+689">French Polynesia (+689)</option>
+                    <option value="+241">Gabon (+241)</option>
+                    <option value="+220">Gambia (+220)</option>
+                    <option value="+995">Georgia (+995)</option>
+                    <option value="+49">Germany (+49)</option>
+                    <option value="+233">Ghana (+233)</option>
+                    <option value="+350">Gibraltar (+350)</option>
+                    <option value="+30">Greece (+30)</option>
+                    <option value="+299">Greenland (+299)</option>
+                    <option value="+1-473">Grenada (+1-473)</option>
+                    <option value="+1-671">Guam (+1-671)</option>
+                    <option value="+502">Guatemala (+502)</option>
+                    <option value="+44-1481">Guernsey (+44-1481)</option>
+                    <option value="+224">Guinea (+224)</option>
+                    <option value="+245">Guinea-Bissau (+245)</option>
+                    <option value="+592">Guyana (+592)</option>
+                    <option value="+509">Haiti (+509)</option>
+                    <option value="+504">Honduras (+504)</option>
+                    <option value="+852">Hong Kong (+852)</option>
+                    <option value="+36">Hungary (+36)</option>
+                    <option value="+354">Iceland (+354)</option>
+                    <option value="+91" selected>India (+91)</option>
+                    <option value="+62">Indonesia (+62)</option>
+                    <option value="+98">Iran (+98)</option>
+                    <option value="+964">Iraq (+964)</option>
+                    <option value="+353">Ireland (+353)</option>
+                    <option value="+44-1624">Isle of Man (+44-1624)</option>
+                    <option value="+972">Israel (+972)</option>
+                    <option value="+39">Italy (+39)</option>
+                    <option value="+1-876">Jamaica (+1-876)</option>
+                    <option value="+81">Japan (+81)</option>
+                    <option value="+44-1534">Jersey (+44-1534)</option>
+                    <option value="+962">Jordan (+962)</option>
+                    <option value="+7">Kazakhstan (+7)</option>
+                    <option value="+254">Kenya (+254)</option>
+                    <option value="+686">Kiribati (+686)</option>
+                    <option value="+383">Kosovo (+383)</option>
+                    <option value="+965">Kuwait (+965)</option>
+                    <option value="+996">Kyrgyzstan (+996)</option>
+                    <option value="+856">Laos (+856)</option>
+                    <option value="+371">Latvia (+371)</option>
+                    <option value="+961">Lebanon (+961)</option>
+                    <option value="+266">Lesotho (+266)</option>
+                    <option value="+231">Liberia (+231)</option>
+                    <option value="+218">Libya (+218)</option>
+                    <option value="+423">Liechtenstein (+423)</option>
+                    <option value="+370">Lithuania (+370)</option>
+                    <option value="+352">Luxembourg (+352)</option>
+                    <option value="+853">Macau (+853)</option>
+                    <option value="+389">North Macedonia (+389)</option>
+                    <option value="+261">Madagascar (+261)</option>
+                    <option value="+265">Malawi (+265)</option>
+                    <option value="+60">Malaysia (+60)</option>
+                    <option value="+960">Maldives (+960)</option>
+                    <option value="+223">Mali (+223)</option>
+                    <option value="+356">Malta (+356)</option>
+                    <option value="+692">Marshall Islands (+692)</option>
+                    <option value="+596">Martinique (+596)</option>
+                    <option value="+222">Mauritania (+222)</option>
+                    <option value="+230">Mauritius (+230)</option>
+                    <option value="+52">Mexico (+52)</option>
+                    <option value="+691">Micronesia (+691)</option>
+                    <option value="+373">Moldova (+373)</option>
+                    <option value="+377">Monaco (+377)</option>
+                    <option value="+976">Mongolia (+976)</option>
+                    <option value="+382">Montenegro (+382)</option>
+                    <option value="+1664">Montserrat (+1-664)</option>
+                    <option value="+212">Morocco (+212)</option>
+                    <option value="+258">Mozambique (+258)</option>
+                    <option value="+95">Myanmar (+95)</option>
+                    <option value="+264">Namibia (+264)</option>
+                    <option value="+674">Nauru (+674)</option>
+                    <option value="+977">Nepal (+977)</option>
+                    <option value="+31">Netherlands (+31)</option>
+                    <option value="+687">New Caledonia (+687)</option>
+                    <option value="+64">New Zealand (+64)</option>
+                    <option value="+505">Nicaragua (+505)</option>
+                    <option value="+227">Niger (+227)</option>
+                    <option value="+234">Nigeria (+234)</option>
+                    <option value="+683">Niue (+683)</option>
+                    <option value="+850">North Korea (+850)</option>
+                    <option value="+47">Norway (+47)</option>
+                    <option value="+968">Oman (+968)</option>
+                    <option value="+92">Pakistan (+92)</option>
+                    <option value="+680">Palau (+680)</option>
+                    <option value="+970">Palestine (+970)</option>
+                    <option value="+507">Panama (+507)</option>
+                    <option value="+675">Papua New Guinea (+675)</option>
+                    <option value="+595">Paraguay (+595)</option>
+                    <option value="+51">Peru (+51)</option>
+                    <option value="+63">Philippines (+63)</option>
+                    <option value="+48">Poland (+48)</option>
+                    <option value="+351">Portugal (+351)</option>
+                    <option value="+1">Puerto Rico (+1)</option>
+                    <option value="+974">Qatar (+974)</option>
+                    <option value="+262">Réunion (+262)</option>
+                    <option value="+40">Romania (+40)</option>
+                    <option value="+7">Russia (+7)</option>
+                    <option value="+250">Rwanda (+250)</option>
+                    <option value="+590">Saint Barthélemy (+590)</option>
+                    <option value="+290">Saint Helena (+290)</option>
+                    <option value="+1-869">Saint Kitts and Nevis (+1-869)</option>
+                    <option value="+1-758">Saint Lucia (+1-758)</option>
+                    <option value="+1-784">Saint Vincent and the Grenadines (+1-784)</option>
+                    <option value="+685">Samoa (+685)</option>
+                    <option value="+378">San Marino (+378)</option>
+                    <option value="+239">Sao Tome and Principe (+239)</option>
+                    <option value="+966">Saudi Arabia (+966)</option>
+                    <option value="+221">Senegal (+221)</option>
+                    <option value="+381">Serbia (+381)</option>
+                    <option value="+248">Seychelles (+248)</option>
+                    <option value="+232">Sierra Leone (+232)</option>
+                    <option value="+65">Singapore (+65)</option>
+                    <option value="+421">Slovakia (+421)</option>
+                    <option value="+386">Slovenia (+386)</option>
+                    <option value="+677">Solomon Islands (+677)</option>
+                    <option value="+252">Somalia (+252)</option>
+                    <option value="+27">South Africa (+27)</option>
+                    <option value="+82">South Korea (+82)</option>
+                    <option value="+211">South Sudan (+211)</option>
+                    <option value="+34">Spain (+34)</option>
+                    <option value="+94">Sri Lanka (+94)</option>
+                    <option value="+503">Sudan (+503)</option>
+                    <option value="+597">Suriname (+597)</option>
+                    <option value="+47">Svalbard and Jan Mayen (+47)</option>
+                    <option value="+268">Swaziland/Eswatini (+268)</option>
+                    <option value="+46">Sweden (+46)</option>
+                    <option value="+41">Switzerland (+41)</option>
+                    <option value="+963">Syria (+963)</option>
+                    <option value="+886">Taiwan (+886)</option>
+                    <option value="+992">Tajikistan (+992)</option>
+                    <option value="+255">Tanzania (+255)</option>
+                    <option value="+66">Thailand (+66)</option>
+                    <option value="+670">Timor-Leste (+670)</option>
+                    <option value="+228">Togo (+228)</option>
+                    <option value="+690">Tokelau (+690)</option>
+                    <option value="+676">Tonga (+676)</option>
+                    <option value="+1-868">Trinidad and Tobago (+1-868)</option>
+                    <option value="+216">Tunisia (+216)</option>
+                    <option value="+90">Turkey (+90)</option>
+                    <option value="+993">Turkmenistan (+993)</option>
+                    <option value="+1-649">Turks and Caicos Islands (+1-649)</option>
+                    <option value="+688">Tuvalu (+688)</option>
+                    <option value="+256">Uganda (+256)</option>
+                    <option value="+380">Ukraine (+380)</option>
+                    <option value="+971">United Arab Emirates (+971)</option>
+                    <option value="+44">United Kingdom (+44)</option>
+                    <option value="+1">United States (+1)</option>
+                    <option value="+1-340">U.S. Virgin Islands (+1-340)</option>
+                    <option value="+598">Uruguay (+598)</option>
+                    <option value="+998">Uzbekistan (+998)</option>
+                    <option value="+678">Vanuatu (+678)</option>
+                    <option value="+379">Vatican City (+379)</option>
+                    <option value="+39">Vatican (alternative +39)</option>
+                    <option value="+58">Venezuela (+58)</option>
+                    <option value="+84">Vietnam (+84)</option>
+                    <option value="+681">Wallis and Futuna (+681)</option>
+                    <option value="+212">Western Sahara (+212)</option>
+                    <option value="+967">Yemen (+967)</option>
+                    <option value="+260">Zambia (+260)</option>
+                    <option value="+263">Zimbabwe (+263)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="mobile">Mobile Number</label>
+                <input type="tel" id="mobile" name="mobile" placeholder="Enter local number" required>
+                <div class="error" id="userError"></div>
+            </div>
+
+            <button type="button" id="sendOtpBtn" class="login-btn">Send OTP</button>
+
+            <div class="demo-otp-box" id="demoOtpBox" style="display:none; text-align:left; word-break:break-all; margin-top:12px;">
+                <code id="demoOtpCmd"></code>
+            </div>
+
+            <div class="otp-sent-info" id="otpSentInfo"></div>
+
+            <div class="form-group" id="otpGroup" style="display:none; margin-top:15px;">
+                <label for="otp">One-Time Password (OTP)</label>
+                <input type="text" id="otp" name="otp" placeholder="Enter 6-digit OTP">
+                <div class="error" id="otpError"></div>
+                <button type="button" id="verifyOtpBtn" class="login-btn" style="margin-top:10px;">Verify OTP</button>
+            </div>
+
+            <div class="success" id="successMsg">Login successful!</div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const countrySelect = document.getElementById('country');
+        const mobileInput = document.getElementById('mobile');
+        const userError = document.getElementById('userError');
+        const firstNameError = document.getElementById('firstNameError');
+        const lastNameError = document.getElementById('lastNameError');
+        const successMsg = document.getElementById('successMsg');
+        
+        // (Allowlist removed) OTP-based login will be used instead for demo
+        // Country-specific national (local) number length rules (min/max)
+        // Keys are country calling code digits (no plus). Values: {min, max}
+        const phoneRules = {
+            '1': { min: 10, max: 10 },       // USA, Canada, NANP
+            '91': { min: 10, max: 10 },      // India
+            '44': { min: 9, max: 10 },       // UK (varies)
+            '49': { min: 7, max: 11 },       // Germany
+            '61': { min: 9, max: 9 },        // Australia
+            '86': { min: 11, max: 11 },      // China
+            '81': { min: 10, max: 10 },      // Japan
+            '7': { min: 10, max: 10 },       // Russia
+            '55': { min: 10, max: 11 },      // Brazil
+            '27': { min: 9, max: 9 },        // South Africa
+            '234': { min: 10, max: 10 },     // Nigeria
+            '92': { min: 10, max: 10 },      // Pakistan
+            '64': { min: 8, max: 9 },        // New Zealand
+            '380': { min: 9, max: 9 },       // Ukraine
+            '353': { min: 9, max: 9 },       // Ireland
+            '351': { min: 9, max: 9 },       // Portugal
+            '971': { min: 9, max: 9 },       // UAE
+            '965': { min: 8, max: 8 },       // Kuwait
+            '98': { min: 10, max: 10 },      // Iran
+            '20': { min: 9, max: 9 },        // Egypt
+            '52': { min: 10, max: 10 },      // Mexico
+            // Fallback for others will use 4-15
+        };
+
+        // (country search removed) simple select is used now
+
+        // When user selects a country, prefix its code into the mobile input
+        function prefixCountryCode() {
+            const raw = countrySelect.value || '';
+            const digitsOnly = mobileInput.value.replace(/[^0-9]/g, '');
+            const codeDigits = getPrimaryCountryCode(raw);
+
+            // If the current digits already start with the code digits, remove them
+            let local = digitsOnly;
+            if (codeDigits && local.startsWith(codeDigits)) {
+                local = local.slice(codeDigits.length);
+            }
+
+            // Display primary code like "+<code> <local>" (space for readability)
+            const displayCode = codeDigits ? `+${codeDigits}` : '';
+            mobileInput.value = displayCode ? `${displayCode} ${local}`.trim() : local;
+
+            // Move caret to end
+            const pos = mobileInput.value.length;
+            mobileInput.focus();
+            try { mobileInput.setSelectionRange(pos, pos); } catch (e) {}
+        }
+
+        countrySelect.addEventListener('change', prefixCountryCode);
+
+        // Sort country options alphabetically and initialize on load
+        function sortCountryOptions() {
+            const selected = countrySelect.value;
+            const opts = Array.from(countrySelect.options);
+            // Preserve original text in data-original for accurate sorting/search
+            opts.forEach(o => { if (!o.dataset.original) o.dataset.original = o.text; o.text = o.dataset.original; });
+            opts.sort((a, b) => a.dataset.original.localeCompare(b.dataset.original));
+            countrySelect.innerHTML = '';
+            opts.forEach(o => countrySelect.appendChild(o));
+            if (selected) countrySelect.value = selected;
+        }
+
+        // Extract the primary country calling code (first 1-3 digits after +)
+        function getPrimaryCountryCode(rawValue) {
+            if (!rawValue) return '';
+            const m = rawValue.toString().match(/\+(\d{1,3})/);
+            if (m && m[1]) return m[1];
+            // fallback: digits-only
+            return rawValue.toString().replace(/[^0-9]/g, '');
+        }
+
+        // Initialize on load: sort and prefix country code
+        window.addEventListener('DOMContentLoaded', () => {
+            sortCountryOptions();
+            prefixCountryCode();
+        });
+        // OTP flow elements
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const otpGroup = document.getElementById('otpGroup');
+        const otpInput = document.getElementById('otp');
+        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+        const otpError = document.getElementById('otpError');
+        const otpSentInfo = document.getElementById('otpSentInfo');
+        const demoOtpBox = document.getElementById('demoOtpBox');
+        const demoOtpCmd = document.getElementById('demoOtpCmd');
+
+        // API Configuration
+        const API_URL = 'http://localhost:3000/api';
+        let currentPhoneNumber = ''; // Track the phone number for verification
+
+        // Prevent default submit if user presses Enter inside form
+        form.addEventListener('submit', function(e) { e.preventDefault(); });
+
+        // Send OTP (simulated)
+        function sendOtp() {
+            // Clear errors
+            userError.style.display = 'none';
+            firstNameError.style.display = 'none';
+            lastNameError.style.display = 'none';
+            otpError.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            let isValid = true;
+            if (!firstNameInput.value.trim()) {
+                firstNameError.textContent = 'First name is required';
+                firstNameError.style.display = 'block';
+                isValid = false;
+            }
+            if (!lastNameInput.value.trim()) {
+                lastNameError.textContent = 'Last name is required';
+                lastNameError.style.display = 'block';
+                isValid = false;
+            }
+
+            const codeDigits = getPrimaryCountryCode(countrySelect.value || '');
+            const allDigits = mobileInput.value.replace(/[^0-9]/g, '');
+            let localDigits = allDigits;
+            if (codeDigits && localDigits.startsWith(codeDigits)) {
+                localDigits = localDigits.slice(codeDigits.length);
+            }
+            if (!localDigits) {
+                userError.textContent = 'Mobile number is required';
+                userError.style.display = 'block';
+                isValid = false;
+            } else {
+                const rule = phoneRules[codeDigits];
+                if (rule) {
+                    if (localDigits.length < rule.min || localDigits.length > rule.max) {
+                        userError.textContent = rule.min === rule.max
+                            ? `Mobile number must be ${rule.min} digits for the selected country.`
+                            : `Mobile number must be ${rule.min}-${rule.max} digits for the selected country.`;
+                        userError.style.display = 'block';
+                        isValid = false;
+                    }
+                } else {
+                    if (localDigits.length < 4 || localDigits.length > 15) {
+                        userError.textContent = 'Enter a valid mobile number (4-15 digits)';
+                        userError.style.display = 'block';
+                        isValid = false;
+                    }
+                }
+            }
+
+            if (!isValid) return;
+
+            // Build full phone number
+            const fullPhoneNumber = '+' + codeDigits + localDigits;
+            currentPhoneNumber = fullPhoneNumber;
+
+            // Call backend to send OTP
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.classList.add('loading');
+            sendOtpBtn.textContent = 'Sending OTP...';
+
+            fetch(`${API_URL}/send-otp`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phoneNumber: fullPhoneNumber })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Show OTP input and verify button
+                    otpGroup.style.display = 'block';
+                    otpInput.value = '';
+                    otpInput.focus();
+
+                    // Show confirmation message
+                    otpSentInfo.innerHTML = `✓ OTP sent to <strong>${fullPhoneNumber}</strong>. Enter it below.`;
+                    otpSentInfo.style.display = 'block';
+
+                    // Show demo curl command to fetch OTP from demo endpoint
+                    try {
+                        const curlCmd = `curl -s ${API_URL.replace('/api','')}/api/test-otp/${encodeURIComponent(fullPhoneNumber)}`;
+                        demoOtpCmd.textContent = curlCmd;
+                        demoOtpBox.style.display = 'block';
+                    } catch (e) {
+                        demoOtpBox.style.display = 'none';
+                    }
+
+                    // Disable send button for 30s (resend cooldown)
+                    let cooldown = 30;
+                    const origText = sendOtpBtn.textContent;
+                    sendOtpBtn.textContent = `Resend (${cooldown}s)`;
+                    const timer = setInterval(() => {
+                        cooldown -= 1;
+                        sendOtpBtn.textContent = `Resend (${cooldown}s)`;
+                        if (cooldown <= 0) {
+                            clearInterval(timer);
+                            sendOtpBtn.disabled = false;
+                            sendOtpBtn.classList.remove('loading');
+                            sendOtpBtn.textContent = 'Send OTP';
+                        }
+                    }, 1000);
+                } else {
+                    userError.textContent = data.error || 'Failed to send OTP';
+                    userError.style.display = 'block';
+                    sendOtpBtn.disabled = false;
+                    sendOtpBtn.classList.remove('loading');
+                    sendOtpBtn.textContent = 'Send OTP';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                userError.textContent = 'Server error: ' + error.message;
+                userError.style.display = 'block';
+                sendOtpBtn.disabled = false;
+                sendOtpBtn.classList.remove('loading');
+                sendOtpBtn.textContent = 'Send OTP';
+            });
+        }
+
+        function verifyOtp() {
+            otpError.style.display = 'none';
+            const entered = (otpInput.value || '').trim();
+
+            if (!entered) {
+                otpError.textContent = 'Enter the OTP';
+                otpError.style.display = 'block';
+                return;
+            }
+
+            verifyOtpBtn.disabled = true;
+            verifyOtpBtn.classList.add('loading');
+            verifyOtpBtn.textContent = 'Verifying...';
+
+            // Call backend to verify OTP
+            fetch(`${API_URL}/verify-otp`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phoneNumber: currentPhoneNumber, otp: entered })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Success
+                    successMsg.style.display = 'block';
+                    successMsg.textContent = 'Login successful!';
+                    console.log('Login successful!', {
+                        firstName: firstNameInput.value.trim(),
+                        lastName: lastNameInput.value.trim(),
+                        fullNumber: currentPhoneNumber
+                    });
+
+                    // Clear OTP and reset form after short delay
+                    setTimeout(() => {
+                        form.reset();
+                        successMsg.style.display = 'none';
+                        otpGroup.style.display = 'none';
+                        otpSentInfo.style.display = 'none';
+                            demoOtpBox.style.display = 'none';
+                        sortCountryOptions();
+                        prefixCountryCode();
+                        verifyOtpBtn.disabled = false;
+                        verifyOtpBtn.classList.remove('loading');
+                        verifyOtpBtn.textContent = 'Verify OTP';
+                    }, 2000);
+                } else {
+                    otpError.textContent = data.error || 'Verification failed';
+                    otpError.style.display = 'block';
+                    verifyOtpBtn.disabled = false;
+                    verifyOtpBtn.classList.remove('loading');
+                    verifyOtpBtn.textContent = 'Verify OTP';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                otpError.textContent = 'Server error: ' + error.message;
+                otpError.style.display = 'block';
+                verifyOtpBtn.disabled = false;
+                verifyOtpBtn.classList.remove('loading');
+                verifyOtpBtn.textContent = 'Verify OTP';
+            });
+        }
+
+        sendOtpBtn.addEventListener('click', sendOtp);
+        verifyOtpBtn.addEventListener('click', verifyOtp);
+    </script>
+</body>
+</html>
